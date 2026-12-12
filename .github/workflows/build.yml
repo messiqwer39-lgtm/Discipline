@@ -42,8 +42,10 @@ jobs:
       - name: Build Installer
         shell: pwsh
         run: |
+          $ver = "1.0.$env:GITHUB_RUN_NUMBER"
+          Write-Host "Installer version: $ver"
           $iscc = Get-Command iscc -ErrorAction SilentlyContinue
-          if ($iscc) { iscc installer.iss } else { & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer.iss }
+          if ($iscc) { iscc installer.iss /DAPP_VERSION=$ver } else { & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer.iss /DAPP_VERSION=$ver }
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
@@ -51,7 +53,7 @@ jobs:
           name: Discipline-Windows
           path: |
             dist/Discipline.exe
-            dist/Discipline-Setup.exe
+            dist/Discipline-Setup*.exe
           if-no-files-found: error
 
       - name: Create Release
@@ -60,14 +62,15 @@ jobs:
           tag_name: v1.0.${{ github.run_number }}
           name: دیسیپلین v1.0.${{ github.run_number }}
           body: |
-            ## 📥 دانلود برنامهٔ دیسیپلین
+            ## 📥 دانلود برنامهٔ دیسیپلین — نسخهٔ 1.0.${{ github.run_number }}
 
-            - **Discipline-Setup.exe** → نصاب کامل (پیشنهادی): نصب + میان‌بر + نصب خودکار WebView2
+            - **Discipline-Setup-1.0.${{ github.run_number }}.exe** → نصاب کامل (پیشنهادی): نصب + میان‌بر + نصب خودکار WebView2
             - **Discipline.exe** → نسخهٔ تک‌فایل Portable (بدون نصب)
 
+            > ✅ بعد از اجرای برنامه، عنوان پنجره باید «دیسیپلین | Discipline — v1.0.${{ github.run_number }}» و در سایدبار «نسخهٔ» جدید را نشان دهد؛ در غیر این صورت فایل قدیمی را اجرا کرده‌اید.
             > ⚠️ برای قابلیت قطع اینترنت، برنامه با دسترسی مدیر اجرا می‌شود.
             > برای قطع اینترنت زمان‌بندی‌شده، برنامه باید باز باشد (قابل فعال‌کردن Start خودکار از تنظیمات).
           files: |
             dist/Discipline.exe
-            dist/Discipline-Setup.exe
+            dist/Discipline-Setup*.exe
           make_latest: true

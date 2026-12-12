@@ -12,17 +12,18 @@ def resource_path(rel):
 
 
 def main():
+    from app import __version__
     from app.database import data_dir
     log_path = os.path.join(data_dir(), "app.log")
     logging.basicConfig(filename=log_path, level=logging.INFO,
                         format="%(asctime)s %(levelname)s %(message)s")
-    logging.info("Discipline starting…")
+    logging.info("Discipline %s starting…", __version__)
     import webview
     from app.api import Api
 
     api = Api()
     window = webview.create_window(
-        "دیسیپلین | Discipline",
+        "دیسیپلین | Discipline — v" + __version__,
         resource_path(os.path.join("static", "index.html")),
         js_api=api,
         width=1360, height=880,
