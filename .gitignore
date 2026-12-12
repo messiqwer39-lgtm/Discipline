@@ -6,3 +6,4 @@ __pycache__/
 webview2bootstrapper.exe
 *.db
 net_state.json
+app/_version.py

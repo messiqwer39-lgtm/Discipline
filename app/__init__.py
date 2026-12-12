@@ -1,7 +1,10 @@
 # -*- coding: utf-8 -*-
 """پکیج اصلی برنامهٔ دیسیپلین"""
 
-# نسخهٔ برنامه — با هر انتشار به‌روزرسانی شود
-# (باید هماهنگ باشد با: عنوان پنجره در main.py، «brand-sub» در static/index.html،
-#  و برچسب ریلیز v1.0.N در GitHub Actions که از run_number می‌آید)
-__version__ = "1.0.3"
+# نسخه در CI به‌صورت خودکار تولید می‌شود (app/_version.py از run_number گیت‌هاب
+# — فایل تولیدشده commit نمی‌شود؛ .gitignore را ببینید).
+# اجرا از سورس بدون آن فایل → «dev»
+try:
+    from ._version import VERSION as __version__  # noqa: F401
+except ImportError:  # pragma: no cover
+    __version__ = "dev"
