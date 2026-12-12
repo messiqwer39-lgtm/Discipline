@@ -298,8 +298,23 @@
 </div>
 
 <div id="toasts"></div>
+<div id="conn-banner" class="conn-banner" hidden>
+  <div>⚠️ ارتباط با هستهٔ برنامه برقرار نشد — در حال تلاش مجدد…</div>
+  <div class="conn-err" id="conn-err"></div>
+</div>
 <canvas id="confetti"></canvas>
 <div id="modal-root"></div>
+<script>
+/* ثبت خطاهای JS برای گزارش به لاگ برنامه (app.log) */
+window.__errs = [];
+window.addEventListener("error", function (e) {
+  window.__errs.push(String(e.message || e) + " @ " + (e.filename || "") + ":" + (e.lineno || ""));
+});
+window.addEventListener("unhandledrejection", function (e) {
+  var r = e.reason;
+  window.__errs.push("Promise: " + ((r && (r.stack || r.message)) || String(r)));
+});
+</script>
 <script src="charts.js"></script>
 <script src="app.js"></script>
 <script src="views.js"></script>

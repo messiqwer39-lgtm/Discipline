@@ -34,13 +34,20 @@ let __pyReadyResolve = null;
 const __pyReady = new Promise(res => { __pyReadyResolve = res; });
 
 async function api(name) {
+  // هر فراخوانی سقف زمانی دارد تا اگر پاسخ پل هرگز نرسید، برنامه معلق نشود
+  return Promise.race([
+    apiCall(name, Array.prototype.slice.call(arguments, 1)),
+    new Promise(res => setTimeout(() => res({ ok: false, error: "timeout:" + name }), 12000)),
+  ]);
+}
+
+async function apiCall(name, args) {
   await __pyReady;
   const a = (window.pywebview && window.pywebview.api) || null;
   if (!a || typeof a[name] !== "function") {
     console.warn("API not found:", name);
     return { ok: false, error: "api:" + name };
   }
-  const args = Array.prototype.slice.call(arguments, 1);
   try {
     return await a[name].apply(a, args);
   } catch (e) {
@@ -68,6 +75,19 @@ const APP = {
 function hideSplash() {
   const s = $("#splash");
   if (s) { s.classList.add("gone"); setTimeout(() => s.remove(), 700); }
+}
+
+/* ---------- بنر وضعیت ارتباط با هسته ---------- */
+function showConnBanner(err) {
+  const b = $("#conn-banner");
+  if (!b) return;
+  const e = $("#conn-err");
+  if (e) e.textContent = err ? String(err).slice(0, 200) : "";
+  b.hidden = false;
+}
+function hideConnBanner() {
+  const b = $("#conn-banner");
+  if (b) b.hidden = true;
 }
 
 /* ---------- توست ---------- */
@@ -365,9 +385,15 @@ function examRow(e, source) {
 }
 
 /* ---------- حلقهٔ به‌روزرسانی ---------- */
+let __stateFails = 0;
 async function refreshState() {
   const st = await api("get_state");
-  if (!st || !st.date) return;
+  if (!st || !st.date) {
+    if (++__stateFails >= 3) showConnBanner(st && st.error);
+    return;
+  }
+  __stateFails = 0;
+  hideConnBanner();
   APP.state = st;
   renderDashboard(st);
   updateNetPill(st);
@@ -590,22 +616,43 @@ function initNav() {
   };
 }
 
+/* ---------- گزارش خطاهای JS به لاگ برنامه ---------- */
+function reportJsErrors() {
+  try {
+    if (window.__errs && window.__errs.length) {
+      api("js_error", window.__errs.join("\n"));
+      window.__errs = [];
+    }
+  } catch (e) { /* گزارش خطا نباید خودش خطا بسازد */ }
+}
+
 /* ---------- شروع ---------- */
 async function boot() {
-  initNav();
-  startClock();
-  // اگر pywebview تا ۳ ثانیه نیامد، حالت پیش‌نمایش (دادهٔ نمونه) فعال شود
-  setTimeout(() => {
-    if (!(window.pywebview && window.pywebview.api)) {
-      window.pywebview = { api: window.__makeMockApi() };
+  try {
+    initNav();
+    startClock();
+    // اگر pywebview تا ۳ ثانیه نیامد، حالت پیش‌نمایش (دادهٔ نمونه) فعال شود
+    setTimeout(() => {
+      if (!(window.pywebview && window.pywebview.api)) {
+        window.pywebview = { api: window.__makeMockApi() };
+        console.warn("pywebview not detected — running in preview (mock) mode");
+      }
+      // حتی اگر pywebview آمده باشد هم resolve می‌شود تا رقابت pywebviewready
+      // باعث تعلیق دائمی api() نشود
       __pyReadyResolve();
-      console.warn("pywebview not detected — running in preview (mock) mode");
-    }
-  }, 3000);
-  window.addEventListener("pywebviewready", () => __pyReadyResolve());
-  await refreshState();
-  hideSplash();
-  setInterval(refreshState, 5000);
-  setInterval(timerTick, 1000);
+    }, 3000);
+    window.addEventListener("pywebviewready", () => __pyReadyResolve());
+    // بیمهٔ نهایی: در هر شرایطی حداکثر تا ۸ ثانیه splash جمع می‌شود
+    setTimeout(hideSplash, 8000);
+    await refreshState();
+    reportJsErrors();
+  } catch (e) {
+    console.error("boot error:", e);
+    showConnBanner("boot: " + e);
+  } finally {
+    hideSplash();
+    setInterval(refreshState, 5000);
+    setInterval(timerTick, 1000);
+  }
 }
 document.addEventListener("DOMContentLoaded", boot);

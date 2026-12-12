@@ -4,6 +4,8 @@ import os
 import sys
 import webbrowser
 import json
+import logging
+import time
 from datetime import datetime
 
 import webview
@@ -55,6 +57,17 @@ class Api:
 
     # ---------- داشبورد ----------
     def get_state(self):
+        t0 = time.monotonic()
+        try:
+            st = self._build_state()
+            logging.info("get_state ok in %.1f ms", (time.monotonic() - t0) * 1000)
+            return st
+        except Exception:
+            # اگر اینجا لاگ نکنیم، خرابی فقط سمت JS دیده می‌شود (promise معلق/رد‌شده)
+            logging.exception("get_state FAILED after %.1f ms", (time.monotonic() - t0) * 1000)
+            raise
+
+    def _build_state(self):
         d = today()
         st = day_stats(self.db, d)
         usage = self.db.net_usage_of(d)
@@ -79,6 +92,11 @@ class Api:
             "settings": self.db.all_settings(),
             "subjects": self.db.subjects(),
         }
+
+    def js_error(self, message):
+        """خطاهای جاوااسکریپت فرانت‌اند را در app.log ثبت می‌کند"""
+        logging.error("JS error: %s", message)
+        return {"ok": True}
 
     # ---------- برنامهٔ مطالعه ----------
     def add_plan(self, date, subject, topic, duration):

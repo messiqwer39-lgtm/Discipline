@@ -444,3 +444,7 @@ table.rep tr:hover td { background: rgba(255, 255, 255, 0.03); }
 ::-webkit-scrollbar { width: 9px; height: 9px; }
 ::-webkit-scrollbar-thumb { background: rgba(109, 90, 240, 0.4); border-radius: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
+
+/* بنر وضعیت ارتباط با هسته */
+.conn-banner{position:fixed;top:0;left:0;right:0;z-index:9999;background:#7f1d1d;color:#fff;padding:10px 14px;font-size:13px;text-align:center;font-family:inherit}
+.conn-banner .conn-err{opacity:.75;font-size:11px;margin-top:4px;direction:ltr;unicode-bidi:embed;word-break:break-all}
