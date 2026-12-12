@@ -1,0 +1,70 @@
+name: Build Windows EXE & Installer
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pyinstaller
+
+      - name: Build EXE with PyInstaller
+        run: pyinstaller Discipline.spec --noconfirm
+
+      - name: Download WebView2 bootstrapper
+        shell: pwsh
+        run: Invoke-WebRequest -Uri "https://go.microsoft.com/fwlink/p/?LinkId=2124703" -OutFile "webview2bootstrapper.exe"
+
+      - name: Install Inno Setup
+        run: choco install innosetup -y --no-progress
+
+      - name: Build Installer
+        shell: pwsh
+        run: |
+          $iscc = Get-Command iscc -ErrorAction SilentlyContinue
+          if ($iscc) { iscc installer.iss } else { & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer.iss }
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Discipline-Windows
+          path: |
+            dist/Discipline.exe
+            dist/Discipline-Setup.exe
+          if-no-files-found: error
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: دیسیپلین v1.0.${{ github.run_number }}
+          body: |
+            ## 📥 دانلود برنامهٔ دیسیپلین
+
+            - **Discipline-Setup.exe** → نصاب کامل (پیشنهادی): نصب + میان‌بر + نصب خودکار WebView2
+            - **Discipline.exe** → نسخهٔ تک‌فایل Portable (بدون نصب)
+
+            > ⚠️ برای قابلیت قطع اینترنت، برنامه با دسترسی مدیر اجرا می‌شود.
+            > برای قطع اینترنت زمان‌بندی‌شده، برنامه باید باز باشد (قابل فعال‌کردن Start خودکار از تنظیمات).
+          files: |
+            dist/Discipline.exe
+            dist/Discipline-Setup.exe
+          make_latest: true

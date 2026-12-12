@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دیسیپلین</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="bg-fx"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+
+<div id="splash">
+  <div class="logo-mark big pulse">د</div>
+  <div class="splash-title">دیسیپلین</div>
+  <div class="splash-sub">همراه انضباط مطالعهٔ تو</div>
+  <div class="splash-bar"><span></span></div>
+</div>
+
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="logo-mark">د</div>
+      <div><div class="brand-name">دیسیپلین</div><div class="brand-sub">نسخه ۱٫۰</div></div>
+    </div>
+    <nav class="nav" id="nav">
+      <button class="nav-btn active" data-view="dashboard"><span class="ic">🏠</span><span>داشبورد</span></button>
+      <button class="nav-btn" data-view="plan"><span class="ic">📅</span><span>برنامه‌ریزی</span></button>
+      <button class="nav-btn" data-view="routine"><span class="ic">🌙</span><span>روتین روزانه</span></button>
+      <button class="nav-btn" data-view="exams"><span class="ic">📝</span><span>آزمون‌ها</span></button>
+      <button class="nav-btn" data-view="builder"><span class="ic">🧪</span><span>آزمون‌ساز</span></button>
+      <button class="nav-btn" data-view="progress"><span class="ic">📈</span><span>پیشرفت</span></button>
+      <button class="nav-btn" data-view="reports"><span class="ic">📊</span><span>گزارش‌ها</span></button>
+      <button class="nav-btn" data-view="notes"><span class="ic">🎬</span><span>کلاس‌های استریم</span></button>
+      <button class="nav-btn" data-view="settings"><span class="ic">⚙️</span><span>تنظیمات</span></button>
+    </nav>
+    <div class="sidebar-foot">
+      <div id="net-pill" class="net-pill">…</div>
+      <button class="btn danger sm w-full" id="quick-block">🔒 قطع اینترنت</button>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="burger" id="burger">☰</button>
+      <h1 class="view-title" id="view-title">داشبورد</h1>
+      <div class="topbar-left">
+        <div class="jdate" id="jdate">—</div>
+        <div class="clock" id="clock">00:00</div>
+      </div>
+    </header>
+    <div id="alert-banner" class="alert-banner hidden"><span id="alert-text"></span><button id="alert-close">✕</button></div>
+
+    <!-- ================= داشبورد ================= -->
+    <section id="view-dashboard" class="view active">
+      <div class="hero">
+        <div>
+          <div class="hero-hi" id="hero-greet">سلام! 👋</div>
+          <div class="hero-date" id="hero-date">—</div>
+        </div>
+        <div class="hero-actions">
+          <button class="btn primary" id="btn-end-day">🌙 پایان مطالعه و ثبت خواب</button>
+        </div>
+      </div>
+      <div class="stat-grid" id="stat-grid"></div>
+      <div class="dash-grid">
+        <div class="card" id="timer-card"></div>
+        <div class="card">
+          <h3 class="card-title">🎯 هدف امروز</h3>
+          <div id="daily-goal"></div>
+        </div>
+        <div class="card">
+          <h3 class="card-title">🗓 پارت‌های امروز</h3>
+          <div id="dash-parts"></div>
+        </div>
+        <div class="card">
+          <h3 class="card-title">🌐 اینترنت و رایانه</h3>
+          <div id="dash-net"></div>
+        </div>
+        <div class="card">
+          <h3 class="card-title">📝 آزمون‌های امروز</h3>
+          <div id="dash-exams"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= برنامه‌ریزی ================= -->
+    <section id="view-plan" class="view">
+      <div class="card form-card">
+        <h3 class="card-title">➕ افزودن پارت مطالعه</h3>
+        <div class="form-grid">
+          <label>تاریخ<input type="date" id="plan-date"></label>
+          <label>درس<select id="plan-subject"></select></label>
+          <label>مبحث / توضیح پارت<input id="plan-topic" placeholder="مثلاً ژنتیک — فصل ۵"></label>
+          <label>مدت (دقیقه)<input type="number" id="plan-duration" min="1" value="45"></label>
+        </div>
+        <div class="row gap wrap">
+          <button class="btn primary" id="plan-add">افزودن به برنامه</button>
+          <div class="row gap sm"><input id="new-subject-input" placeholder="درس جدید…"><button class="btn ghost" id="new-subject-btn">افزودن درس</button></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="row between">
+          <h3 class="card-title">📋 پارت‌های روز</h3>
+          <input type="date" id="plan-list-date" class="inline-date">
+        </div>
+        <div id="plan-list" class="plan-list"></div>
+      </div>
+    </section>
+
+    <!-- ================= روتین ================= -->
+    <section id="view-routine" class="view">
+      <div class="card form-card">
+        <h3 class="card-title">🌙 مدیریت روتین روزانه</h3>
+        <div class="form-grid">
+          <label>تاریخ<input type="date" id="routine-date"></label>
+          <label>عنوان<input id="routine-title" value="روتین شبانه"></label>
+        </div>
+        <div id="routine-items-edit" class="routine-edit"></div>
+        <div class="row gap">
+          <input id="routine-new-item" placeholder="مورد جدید روتین… مثلاً مرور فلش‌کارت‌ها">
+          <button class="btn ghost" id="routine-add-item">افزودن</button>
+        </div>
+        <button class="btn primary" id="routine-save">ذخیره روتین</button>
+        <p class="muted small">💡 پیش از پایان آخرین پارت مطالعهٔ امروز، این روتین به تو یادآوری می‌شود.</p>
+      </div>
+      <div class="card">
+        <h3 class="card-title">✅ چک‌لیست امروز</h3>
+        <div id="routine-list"></div>
+      </div>
+    </section>
+
+    <!-- ================= آزمون‌ها ================= -->
+    <section id="view-exams" class="view">
+      <div class="card form-card">
+        <h3 class="card-title">📝 ثبت نتیجهٔ آزمون (با نمرهٔ منفی)</h3>
+        <div class="form-grid">
+          <label>نوع آزمون<select id="exam-kind"><option value="single">تک‌درس</option><option value="comprehensive">جامع</option></select></label>
+          <label>درس<select id="exam-subject"></select></label>
+          <label>مبحث / مباحث<input id="exam-topic" placeholder="با ویرگول جدا کن: ژنتیک، اکوسیستم"></label>
+          <label>تعداد کل سؤال<input type="number" id="exam-total" min="1" value="50"></label>
+          <label>درست<input type="number" id="exam-correct" min="0" value="0"></label>
+          <label>غلط<input type="number" id="exam-wrong" min="0" value="0"></label>
+        </div>
+        <div class="exam-preview" id="exam-preview">درصد و نمره به‌صورت زنده اینجا محاسبه می‌شود</div>
+        <button class="btn primary" id="exam-add">ثبت آزمون</button>
+      </div>
+      <div class="card">
+        <h3 class="card-title">🗂 نتایج آزمون‌ها</h3>
+        <div class="filters">
+          <select id="exam-filter-subject"></select>
+          <select id="exam-filter-kind"><option value="">همهٔ انواع</option><option value="single">تک‌درس</option><option value="comprehensive">جامع</option></select>
+          <select id="exam-filter-source"><option value="">همهٔ منابع</option><option value="manual">ثبت دستی</option><option value="built">آزمون‌ساز</option></select>
+        </div>
+        <div id="exam-list" class="exam-list"></div>
+      </div>
+    </section>
+
+    <!-- ================= آزمون‌ساز ================= -->
+    <section id="view-builder" class="view">
+      <div class="card form-card">
+        <h3 class="card-title">🧪 ساخت آزمون جدید</h3>
+        <div class="form-grid">
+          <label>عنوان آزمون<input id="bexam-title" placeholder="مثلاً آزمون ۱ زیست — فصل ۱"></label>
+          <label>نوع<select id="bexam-kind"><option value="single">تک‌درس</option><option value="comprehensive">جامع</option></select></label>
+          <label>درس اصلی<select id="bexam-subject"></select></label>
+        </div>
+        <button class="btn primary" id="bexam-create">ایجاد آزمون و افزودن سؤال</button>
+      </div>
+      <div class="card form-card hidden" id="question-editor">
+        <div class="row between">
+          <h3 class="card-title">🖼 افزودن سؤال به «<span id="qe-title"></span>»</h3>
+          <button class="btn ghost sm" id="qe-done">پایان ویرایش</button>
+        </div>
+        <p class="muted small">اسکرین‌شات سؤال را کپی کن و اینجا با <b>Ctrl+V</b> بچسبان، یا فایل انتخاب کن / تصویر را رها کن.</p>
+        <div class="form-grid">
+          <label>درس<select id="q-subject"></select></label>
+          <label>مبحث<input id="q-topic" placeholder="ژنتیک"></label>
+          <label>گزینهٔ صحیح<select id="q-correct"><option value="1">گزینه ۱</option><option value="2">گزینه ۲</option><option value="3">گزینه ۳</option><option value="4">گزینه ۴</option></select></label>
+        </div>
+        <div id="q-drop" class="dropzone">
+          <div class="dz-icon">📷</div>
+          <div>اینجا <b>Ctrl+V</b> کن یا تصویر را رها کن</div>
+          <div class="small muted">یا</div>
+          <input type="file" id="q-file" accept="image/*">
+        </div>
+        <div class="row gap wrap items-start">
+          <img id="q-preview" class="q-preview hidden">
+          <div id="q-list-preview" class="q-list-preview"></div>
+        </div>
+        <button class="btn primary" id="q-add" disabled>افزودن سؤال</button>
+      </div>
+      <div class="card">
+        <h3 class="card-title">📚 آزمون‌های ساخته‌شده</h3>
+        <div class="filters">
+          <select id="bexam-filter-subject"></select>
+          <select id="bexam-filter-kind"><option value="">همهٔ انواع</option><option value="single">تک‌درس</option><option value="comprehensive">جامع</option></select>
+        </div>
+        <div id="bexam-list" class="exam-list"></div>
+      </div>
+      <div class="card">
+        <h3 class="card-title">🕘 کارنامهٔ تلاش‌ها</h3>
+        <div id="attempt-list" class="exam-list"></div>
+      </div>
+    </section>
+
+    <!-- ================= پیشرفت ================= -->
+    <section id="view-progress" class="view">
+      <div class="card">
+        <h3 class="card-title">📈 روند پیشرفت مبحث‌ها</h3>
+        <div class="tabs" id="progress-tabs"></div>
+        <div class="chart-wrap"><canvas id="progress-chart"></canvas></div>
+        <div id="progress-summary"></div>
+      </div>
+      <div class="card">
+        <h3 class="card-title">🥧 سهم درس‌ها از مطالعه (۳۰ روز اخیر)</h3>
+        <div class="chart-wrap small"><canvas id="donut-chart"></canvas></div>
+      </div>
+    </section>
+
+    <!-- ================= گزارش‌ها ================= -->
+    <section id="view-reports" class="view">
+      <div class="card">
+        <div class="row between wrap">
+          <div class="tabs" id="report-tabs">
+            <button class="tab active" data-kind="daily">روزانه</button>
+            <button class="tab" data-kind="weekly">هفتگی</button>
+            <button class="tab" data-kind="monthly">ماهانه</button>
+          </div>
+          <div class="row gap">
+            <input type="date" id="report-date" class="inline-date">
+            <button class="btn primary" id="report-export">⬇️ خروجی Word</button>
+          </div>
+        </div>
+        <div id="report-body"></div>
+      </div>
+    </section>
+
+    <!-- ================= یادداشت‌ها ================= -->
+    <section id="view-notes" class="view">
+      <div class="card form-card">
+        <h3 class="card-title">🎬 افزودن کلاس استریم</h3>
+        <div class="form-grid">
+          <label>عنوان<input id="note-title" placeholder="مثلاً کلاس زیست — ژنتیک ۱"></label>
+          <label>درس<select id="note-subject"></select></label>
+        </div>
+        <div class="row gap">
+          <input id="note-link-input" placeholder="لینک فیلم…">
+          <button class="btn ghost" id="note-add-link">افزودن لینک</button>
+        </div>
+        <div id="note-links" class="chips"></div>
+        <label>توضیح<textarea id="note-desc" rows="2"></textarea></label>
+        <button class="btn primary" id="note-add">ذخیره یادداشت</button>
+      </div>
+      <div id="note-list" class="cards-grid"></div>
+    </section>
+
+    <!-- ================= تنظیمات ================= -->
+    <section id="view-settings" class="view">
+      <div class="card">
+        <h3 class="card-title">🌐 کنترل اینترنت</h3>
+        <div class="net-panel" id="net-panel"></div>
+        <h4 class="sub-title">زمان‌بندی قطع خودکار</h4>
+        <div id="schedule-list" class="sched-list"></div>
+        <div class="form-grid inline">
+          <label>از<input type="time" id="sched-start" value="22:00"></label>
+          <label>تا<input type="time" id="sched-end" value="23:30"></label>
+        </div>
+        <div class="day-pick" id="sched-days"></div>
+        <button class="btn ghost" id="sched-add">افزودن بازهٔ قطع</button>
+        <div class="form-grid mt">
+          <label>روش قطع<select id="set-block-method"><option value="adapters">غیرفعال‌سازی آداپتورها + فایروال (قوی‌ترین)</option><option value="firewall">فقط فایروال</option></select></label>
+        </div>
+        <p class="muted small">⚠️ برای قطع اینترنت، برنامه باید باز باشد. با بستن برنامه اینترنت دوباره وصل می‌شود تا هیچ‌وقت بی‌اینترنت نمانی.</p>
+      </div>
+      <div class="card">
+        <h3 class="card-title">🔔 هشدارها و یادآوری‌ها</h3>
+        <div class="form-grid">
+          <label>سقف مصرف اینترنت در روز (دقیقه)<input type="number" id="set-net-limit" min="5"></label>
+          <label>فاصلهٔ تکرار هشدار (دقیقه)<input type="number" id="set-alert-cooldown" min="1"></label>
+          <label>یادآوری روتین قبل از پایان آخرین پارت (دقیقه)<input type="number" id="set-routine-mins" min="1"></label>
+          <label>ساعت یادآوری روتین<input type="time" id="set-routine-time"></label>
+          <label>ساعت یادآوری ثبت خواب<input type="time" id="set-sleep-time"></label>
+          <label>هدف خواب (ساعت)<input type="number" id="set-sleep-goal" step="0.5" min="1"></label>
+          <label>هدف مطالعهٔ روزانه (دقیقه)<input type="number" id="set-daily-target" min="30"></label>
+        </div>
+        <label class="switch-row"><input type="checkbox" id="set-autostart"> اجرای خودکار با روشن شدن ویندوز</label>
+        <button class="btn primary" id="settings-save">ذخیره تنظیمات</button>
+      </div>
+      <div class="card">
+        <h3 class="card-title">ℹ️ درباره</h3>
+        <p class="muted small">همهٔ داده‌ها به‌صورت محلی روی رایانهٔ تو ذخیره می‌شوند. برای قطع اینترنت، اجرای برنامه به‌صورت «Run as administrator» ضروری است (نصاب خودکار این را انجام می‌دهد).</p>
+        <button class="btn ghost" id="open-data-folder">باز کردن پوشهٔ داده‌ها</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="toasts"></div>
+<canvas id="confetti"></canvas>
+<div id="modal-root"></div>
+<script src="charts.js"></script>
+<script src="app.js"></script>
+<script src="views.js"></script>
+</body>
+</html>
