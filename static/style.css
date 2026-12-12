@@ -448,3 +448,238 @@ table.rep tr:hover td { background: rgba(255, 255, 255, 0.03); }
 /* بنر وضعیت ارتباط با هسته */
 .conn-banner{position:fixed;top:0;left:0;right:0;z-index:9999;background:#7f1d1d;color:#fff;padding:10px 14px;font-size:13px;text-align:center;font-family:inherit}
 .conn-banner .conn-err{opacity:.75;font-size:11px;margin-top:4px;direction:ltr;unicode-bidi:embed;word-break:break-all}
+
+/* ============================================================
+   نسخهٔ ۲ تم — لایهٔ پرمیوم: گلس‌مورفیسم، نورپردازی، میکرو-انیمیشن
+   (این لایه بعد از استایل اصلی بارگذاری می‌شود و فقط ارتقا می‌دهد)
+   ============================================================ */
+
+:root {
+  --card: rgba(255, 255, 255, 0.065);
+  --card-brd: rgba(255, 255, 255, 0.11);
+  --glass-blur: 18px;
+  --radius: 20px;
+  --shadow: 0 22px 60px rgba(3, 6, 18, 0.55), 0 4px 14px rgba(3, 6, 18, 0.35);
+  --glow-acc: 0 10px 34px rgba(109, 90, 240, 0.42);
+  --ease-spring: cubic-bezier(.22, 1.35, .36, 1);
+}
+
+/* ---------- پس‌زمینه: شفق قطبی + وینیت + بافت ---------- */
+.bg-fx { filter: saturate(1.15); }
+.bg-fx::after {
+  content: "";
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(120% 90% at 50% -10%, transparent 55%, rgba(3, 5, 14, 0.55) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+.blob { animation-duration: 26s; }
+.b1 { background: radial-gradient(circle, #6d5af0 0%, rgba(109, 90, 240, 0.25) 42%, transparent 66%); }
+.b2 { background: radial-gradient(circle, #c026d3 0%, rgba(192, 38, 211, 0.22) 42%, transparent 66%); }
+.b3 { background: radial-gradient(circle, #0ea5e9 0%, rgba(14, 165, 233, 0.2) 45%, transparent 68%); opacity: .45; }
+
+/* ---------- کارت‌های شیشه‌ای ---------- */
+.card, .stat-card, .plan-item, .exam-item, .note-card, .hero, .rep-stat, .net-panel, .sched-item {
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.25);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.25);
+  box-shadow: var(--shadow);
+  position: relative;
+}
+.card::before, .hero::before {
+  content: "";
+  position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), transparent 32%);
+  opacity: .55;
+}
+.card { transition: transform .35s var(--ease-spring), border-color .35s, box-shadow .35s; }
+.card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(168, 85, 247, 0.45);
+  box-shadow: 0 26px 64px rgba(3, 6, 18, 0.6), 0 0 0 1px rgba(168, 85, 247, 0.14), 0 0 44px rgba(109, 90, 240, 0.14);
+}
+
+/* ---------- سایدبار شیشه‌ای ---------- */
+.sidebar {
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.2);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.2);
+  border-left: 1px solid var(--card-brd);
+}
+.brand-name {
+  background: linear-gradient(120deg, #fff, #c4b5fd 60%, #7dd3fc);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.logo-mark {
+  background: linear-gradient(135deg, #7c3aed, #a855f7 55%, #38bdf8);
+  box-shadow: 0 8px 26px rgba(124, 58, 237, 0.55), inset 0 1px 0 rgba(255, 255, 255, .35);
+}
+.nav-btn {
+  position: relative; overflow: hidden;
+  border-radius: 13px; transition: all .3s var(--ease-spring);
+}
+.nav-btn .ic {
+  display: inline-grid; place-items: center;
+  width: 30px; height: 30px; border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  transition: all .3s var(--ease-spring);
+}
+.nav-btn:hover .ic { background: rgba(168, 85, 247, 0.2); transform: scale(1.08); }
+.nav-btn.active {
+  background: linear-gradient(115deg, rgba(109, 90, 240, 0.32), rgba(168, 85, 247, 0.18));
+  border-color: rgba(168, 85, 247, 0.4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 6px 22px rgba(109, 90, 240, 0.3);
+}
+.nav-btn.active::before {
+  background: linear-gradient(180deg, #c4b5fd, #a855f7);
+  box-shadow: 0 0 12px rgba(168, 85, 247, .8);
+}
+
+/* ---------- تاپ‌بار شیشه‌ای ---------- */
+.topbar {
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.2);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.2);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(10, 14, 30, 0.55);
+}
+.clock {
+  background: linear-gradient(90deg, #7dd3fc, #c4b5fd);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  font-variant-numeric: tabular-nums;
+}
+.jdate {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--card-brd);
+  padding: 5px 12px; border-radius: 20px;
+}
+
+/* ---------- دکمه‌ها: درخشش عبوری ---------- */
+.btn { position: relative; overflow: hidden; transition: transform .3s var(--ease-spring), box-shadow .3s, filter .3s; }
+.btn::after {
+  content: "";
+  position: absolute; top: 0; bottom: 0; inset-inline-start: -80%;
+  width: 55%; transform: skewX(-22deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  transition: inset-inline-start .55s ease;
+}
+.btn:hover::after { inset-inline-start: 130%; }
+.btn.primary { box-shadow: 0 10px 30px rgba(109, 90, 240, 0.45), inset 0 1px 0 rgba(255, 255, 255, .25); }
+.btn.primary:hover { transform: translateY(-2px) scale(1.02); filter: brightness(1.08); }
+
+/* ---------- فرم‌ها: هالهٔ فوکوس ---------- */
+input, select, textarea { transition: border-color .3s, box-shadow .3s, background .3s; }
+input:focus, select:focus, textarea:focus {
+  box-shadow: 0 0 0 3px rgba(109, 90, 240, 0.22), 0 0 18px rgba(109, 90, 240, 0.18);
+}
+
+/* ---------- هیرو: قاب گرادیانی چرخان + برق ---------- */
+.hero { overflow: visible; }
+.hero::after {
+  content: "";
+  position: absolute; inset: -1.5px; border-radius: inherit; z-index: -1;
+  background: conic-gradient(from var(--ha, 0deg), #6d5af0, #a855f7, #38bdf8, #34d399, #6d5af0);
+  filter: blur(14px); opacity: .4;
+  animation: hero-spin 7s linear infinite;
+}
+@property --ha { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+@keyframes hero-spin { to { --ha: 360deg; } }
+.hero-hi { font-size: 24px; text-shadow: 0 2px 18px rgba(196, 181, 253, 0.35); }
+
+/* ---------- کارت‌های آمار: حباب آیکون ---------- */
+.stat-card .ic-big {
+  display: inline-grid; place-items: center;
+  width: 46px; height: 46px; border-radius: 15px; font-size: 21px;
+  background: linear-gradient(135deg, rgba(109, 90, 240, 0.3), rgba(56, 189, 248, 0.16));
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 6px 18px rgba(109, 90, 240, 0.22);
+}
+.stat-card { transition: transform .35s var(--ease-spring), border-color .35s, box-shadow .35s; }
+.stat-card:hover {
+  transform: translateY(-5px) scale(1.02);
+  border-color: rgba(168, 85, 247, 0.4);
+  box-shadow: 0 24px 54px rgba(3, 6, 18, 0.55), 0 0 34px rgba(109, 90, 240, 0.16);
+}
+
+/* ---------- حلقهٔ تایمر: درخشش ---------- */
+.running .ring-prog, .ring-prog { filter: drop-shadow(0 0 8px rgba(109, 90, 240, 0.65)); }
+.ring-time { text-shadow: 0 0 22px rgba(125, 211, 252, 0.4); }
+
+/* ---------- مودال و پس‌زمینه‌اش ---------- */
+.modal-back { backdrop-filter: blur(10px) saturate(1.2); -webkit-backdrop-filter: blur(10px) saturate(1.2); background: rgba(4, 6, 16, 0.62); }
+.modal {
+  box-shadow: 0 34px 90px rgba(3, 6, 18, 0.7), 0 0 0 1px rgba(168, 85, 247, 0.16), 0 0 60px rgba(109, 90, 240, 0.12);
+  animation: modal-pop .42s var(--ease-spring) both;
+}
+
+/* ---------- توست‌ها: شیشه‌ای با نوار رنگی ---------- */
+.toast {
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.25);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.25);
+  border-inline-start: 3px solid var(--acc3);
+  box-shadow: var(--shadow);
+  animation: toast-in .45s var(--ease-spring) both;
+}
+.toast.ok { border-inline-start-color: var(--ok); }
+.toast.danger { border-inline-start-color: var(--danger); }
+@keyframes toast-in { from { transform: translateY(-14px) scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ---------- اسپلش: مدارها و برق نوار ---------- */
+#splash .logo-mark { position: relative; }
+#splash .logo-mark::before, #splash .logo-mark::after {
+  content: "";
+  position: absolute; inset: -16px; border-radius: 40px;
+  border: 1.5px solid rgba(168, 85, 247, 0.4);
+  animation: orbit 3.2s linear infinite;
+}
+#splash .logo-mark::after { inset: -30px; border-color: rgba(56, 189, 247, 0.28); animation-duration: 4.6s; animation-direction: reverse; }
+@keyframes orbit {
+  0% { transform: rotate(0deg) scale(1); opacity: .9; clip-path: polygon(0 0, 34% 0, 34% 100%, 0 100%); }
+  50% { transform: rotate(180deg) scale(1.04); opacity: .4; }
+  100% { transform: rotate(360deg) scale(1); opacity: .9; clip-path: polygon(0 0, 34% 0, 34% 100%, 0 100%); }
+}
+.splash-bar { position: relative; }
+.splash-bar span { background: linear-gradient(90deg, var(--acc), #c084fc, var(--acc3)); background-size: 200% 100%; animation: slide-bar 1.1s ease-in-out infinite alternate, shimmer 2.4s linear infinite; }
+@keyframes shimmer { to { background-position: 200% 0; } }
+
+/* ---------- بنر ارتباط: قرص شیشه‌ای شناور ---------- */
+.conn-banner {
+  top: 12px; inset-inline: auto; left: 50%; transform: translateX(-50%);
+  width: min(92vw, 560px);
+  background: linear-gradient(120deg, rgba(127, 29, 29, 0.92), rgba(127, 29, 29, 0.78));
+  border: 1px solid rgba(248, 113, 113, 0.45);
+  border-radius: 16px;
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5), 0 0 30px rgba(248, 113, 113, 0.18);
+  animation: toast-in .4s var(--ease-spring) both;
+}
+
+/* ---------- اسکرول‌بار ---------- */
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(109, 90, 240, 0.45), rgba(168, 85, 247, 0.35));
+  border-radius: 10px; border: 2px solid transparent; background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, rgba(109, 90, 240, 0.7), rgba(168, 85, 247, 0.6)); background-clip: padding-box; }
+
+/* ---------- آیتم‌های برنامه/آزمون ---------- */
+.plan-item, .exam-item, .note-card { transition: transform .3s var(--ease-spring), border-color .3s, box-shadow .3s; }
+.plan-item:hover, .exam-item:hover, .note-card:hover {
+  transform: translateX(-6px);
+  box-shadow: 0 14px 34px rgba(3, 6, 18, 0.45), 0 0 24px rgba(109, 90, 240, 0.14);
+}
+
+/* ---------- تیترها ---------- */
+.card-title { letter-spacing: .2px; }
+.view-title {
+  background: linear-gradient(90deg, #fff, #c4b5fd);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+
+/* ---------- جدول گزارش ---------- */
+.report-table-wrap { backdrop-filter: blur(var(--glass-blur)); -webkit-backdrop-filter: blur(var(--glass-blur)); }
+
+/* ---------- حرکت کمتر برای کاربران حساس ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

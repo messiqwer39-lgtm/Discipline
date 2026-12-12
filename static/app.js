@@ -33,28 +33,89 @@ function examScore(total, correct, wrong) {
 let __pyReadyResolve = null;
 const __pyReady = new Promise(res => { __pyReadyResolve = res; });
 
+// حالت فعلی پل — برای نمایش در بنر تشخیصی
+window.__bridgeMode = "waiting"; // waiting | bridge | raw | mock | none
+
+/* مسیر خام WebView2: مستقل از window.pywebview.api کار می‌کند.
+   اگر تزریق pywebview نیمه‌کاره بماند (شیء api خالی)، از این مسیر استفاده می‌کنیم:
+   پیام [نام‌تابع، پارامترها، id] مستقیم به پایتون می‌رود و پاسخ را خودمان poll می‌کنیم. */
+function rawBridgeAvailable() {
+  return !!(window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === "function");
+}
+
+function ensureRawScaffold() {
+  // پاسخ پایتون در window.pywebview._returnValues[func][id] نوشته می‌شود؛
+  // پس ساختارش را از قبل می‌سازیم تا نوشتنِ پاسخ هرگز شکست نخورد
+  if (!window.pywebview) window.pywebview = { platform: "edgechromium", _returnValues: {} };
+  if (!window.pywebview._returnValues) window.pywebview._returnValues = {};
+}
+
+function rawCall(name, args) {
+  ensureRawScaffold();
+  return new Promise((resolve, reject) => {
+    const id = String(Math.random()).substring(2);
+    if (!window.pywebview._returnValues[name]) window.pywebview._returnValues[name] = {};
+    window.chrome.webview.postMessage([name, JSON.stringify(args || []), id]);
+    const t0 = Date.now();
+    const check = setInterval(() => {
+      const rv = (window.pywebview._returnValues[name] || {})[id];
+      if (rv) {
+        clearInterval(check);
+        delete window.pywebview._returnValues[name][id];
+        if (rv.isError) {
+          let msg = "raw-error";
+          try { const p = JSON.parse(rv.value); msg = p.message || msg; } catch (e2) { /* noop */ }
+          reject(new Error(msg));
+        } else {
+          try { resolve(JSON.parse(rv.value)); } catch (e2) { reject(e2); }
+        }
+      } else if (Date.now() - t0 > 15000) {
+        clearInterval(check);
+        reject(new Error("raw-timeout"));
+      }
+    }, 30);
+  });
+}
+
+async function rawSafe(name, args) {
+  try {
+    window.__bridgeMode = "raw";
+    return await rawCall(name, args);
+  } catch (e) {
+    console.error("RAW API error:", name, e);
+    if (name !== "js_error") toast("خطا در اجرای عملیات: " + name, "danger");
+    return { ok: false, error: "raw:" + name + ":" + ((e && e.message) || e) };
+  }
+}
+
 async function api(name) {
   // هر فراخوانی سقف زمانی دارد تا اگر پاسخ پل هرگز نرسید، برنامه معلق نشود
   return Promise.race([
     apiCall(name, Array.prototype.slice.call(arguments, 1)),
-    new Promise(res => setTimeout(() => res({ ok: false, error: "timeout:" + name }), 12000)),
+    new Promise(res => setTimeout(() => res({ ok: false, error: "timeout:" + name }), 20000)),
   ]);
 }
 
 async function apiCall(name, args) {
   await __pyReady;
   const a = (window.pywebview && window.pywebview.api) || null;
-  if (!a || typeof a[name] !== "function") {
-    console.warn("API not found:", name);
-    return { ok: false, error: "api:" + name };
+  if (a && typeof a[name] === "function") {
+    window.__bridgeMode = "bridge";
+    try {
+      return await a[name].apply(a, args);
+    } catch (e) {
+      console.error("API error:", name, e);
+      // پل به خطا خورد — اگر کانال خام هست، از همان امتحان می‌کنیم
+      if (rawBridgeAvailable()) return rawSafe(name, args);
+      toast("خطا در اجرای عملیات: " + name, "danger");
+      return { ok: false, error: String(e) };
+    }
   }
-  try {
-    return await a[name].apply(a, args);
-  } catch (e) {
-    console.error("API error:", name, e);
-    toast("خطا در اجرای عملیات: " + name, "danger");
-    return { ok: false, error: String(e) };
-  }
+  // متد روی api نبود — تزریق pywebview نیمه‌کاره مانده (api خالی) یا پل دیر می‌رسد
+  if (rawBridgeAvailable()) return rawSafe(name, args);
+  console.warn("API not found:", name);
+  window.__bridgeMode = "none";
+  return { ok: false, error: "api:" + name };
 }
 
 /* ---------- حالت سراسری ---------- */
@@ -82,7 +143,12 @@ function showConnBanner(err) {
   const b = $("#conn-banner");
   if (!b) return;
   const e = $("#conn-err");
-  if (e) e.textContent = err ? String(err).slice(0, 200) : "";
+  if (e) {
+    const plat = (window.pywebview && window.pywebview.platform) || (rawBridgeAvailable() ? "edgechromium" : "unknown");
+    const apiOk = !!(window.pywebview && window.pywebview.api && typeof window.pywebview.api.get_state === "function");
+    e.textContent = "mode=" + window.__bridgeMode + " · platform=" + plat + " · api=" + (apiOk ? "ready" : "empty") +
+      (err ? " · " + String(err).slice(0, 140) : "");
+  }
   b.hidden = false;
 }
 function hideConnBanner() {
