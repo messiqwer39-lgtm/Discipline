@@ -46,8 +46,13 @@ if __name__ == "__main__":
         except Exception:
             pass
         try:
+            from app import __version__
+            ver_tag = " (نسخهٔ " + __version__ + ")"
+        except Exception:
+            ver_tag = ""  # نسخه‌های قدیمی این تگ را ندارند — تشخیص exe قدیمی از جدید
+        try:
             from app.notify import show_error
-            show_error("خطا در اجرای دیسیپلین", tb)
+            show_error("خطا در اجرای دیسیپلین" + ver_tag, tb)
         except Exception:
             pass
         raise
