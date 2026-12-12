@@ -26,6 +26,9 @@ jobs:
           pip install -r requirements.txt
           pip install pyinstaller
 
+      - name: Smoke-test imports
+        run: python -c "import sys; sys.path.insert(0, '.'); from app import api, database, reports, net_control, monitor, scheduler, notify; import main; print('imports OK')"
+
       - name: Build EXE with PyInstaller
         run: pyinstaller Discipline.spec --noconfirm
 

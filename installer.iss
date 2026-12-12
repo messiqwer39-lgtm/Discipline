@@ -47,7 +47,7 @@ Filename: "{tmp}\webview2bootstrapper.exe"; Parameters: "/install /quiet /norest
   StatusMsg: "Installing Microsoft Edge WebView2 runtime…"; \
   Check: not IsWebView2Installed; Flags: skipifdoesntexist
 Filename: "{app}\{#MyAppExeName}"; Description: "Launch {#MyAppNameFa}"; \
-  Flags: nowait postinstall skipifsilent
+  Flags: nowait postinstall skipifsilent runascurrentuser
 
 [Code]
 const

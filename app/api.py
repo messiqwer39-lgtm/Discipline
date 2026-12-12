@@ -8,12 +8,12 @@ from datetime import datetime
 
 import webview
 
-from .database import Database, today, score_and_percent
+from .database import Database, today, score_and_percent, data_dir
 from .net_control import NetControl
 from .monitor import Monitor
 from .scheduler import Scheduler
 from .reports import (get_report, topic_progress, build_word_report, fa_date, mb,
-                      data_dir, day_stats)
+                      day_stats)
 from . import notify
 
 
